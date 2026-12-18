@@ -16,6 +16,7 @@
 | 6. 文獻核對與 LaTeX 模板審校 | 比對原始 PDF 核對 BibTeX 欄位、盤點 `template.tex` 待修改項目與引用索引 | 預印本 `@misc` 與正式會議格式取捨；`unsrtnat` 可能將標題強制轉小寫 | 確認維持網站匯出之 `@misc` 格式、補上信箱與佔位清單，待實驗數據齊全後定稿 |
 | 7. 跨模型擴展與論證深化 | 規劃 Groq/Ollama 對接、產出 `analyze_and_plot.py` 腳本與 Discussion 草稿、規劃簡報與錄影 | `gemini-3.8-flash` 觸發 HTTP 429 限流中斷；誤將系統環境變數 `GROQ_API_KEY` 當成 xAI Grok；`llama-3.3-70b-versatile` 回傳 404 | 保留已完成的 15/60 筆紀錄、盤點 Groq 可用清單改選 `qwen/qwen3.8-27b`，並同步安裝 Ollama 準備本機 `llama3.1:8b` 對照組 |
 | 8. 本機 Ollama 除錯與實驗矩陣定案 | 協助擴充 `--provider ollama` 並診斷 GPU 滿載卡死原因，提出 `max_tokens: 1024` 截斷上限與收斂建議 | 首次執行 `llama3.1:8b` 無輸出卡住 10 分鐘（重複輸出迴圈撞滿 4096 context）；`qwen/qwen3.8-27b` 受限於 Groq 免費額度（100 RPD） | 以 `ollama ps`/`nvidia-smi` 確認 GPU 正常後加上 `max_tokens: 1024`，完成 Llama $N=100$ 實測；考量時程拍板「3 模型 $N=20$ + 2 模型 $N=100$」定案 |
+| 9. 圖表優化、LaTeX 除錯與論文定稿 | 更新 `analyze_and_plot.py` 自動產出雙圖與錯題稽核檔；撰寫 `README.md` 與論文全文初稿，並審校 PDF | 數值標籤壓到虛線格線、`csvsimple` 讀取含換行/底線的 CSV 報錯；轉寫靜態表格時誤填 Gemini $N=100$ 舊數據且 Table 1 貼錯行 | 拉高 Y 軸並加白底框優化圖表；改用標準 `tabular` 並逐格人工核對 `summary_*.csv` 修正數據與文法，完成最終 PDF（`112502010_HW3_Report.pdf`）與 GitHub 推送準備 |
 ---
 
 ## 階段一：選題收斂與實驗規劃
@@ -123,16 +124,33 @@
   2. 核對環境變數截圖確認為 Groq 平台，免去重新申請 xAI 金鑰，改以內建 `http.client` 查詢 `/openai/v1/models` 取得可用清單，選定 `qwen/qwen3.8-27b` 作為跨廠商開源對照組。
   3. 同步在本機安裝 Ollama 並下載 `llama3.1:8b`，作為無隱藏思考（`hidden_tokens == 0`）、不受 API 限流影響的第三組本機對照模型。
 
-  ## 階段八：本機 Ollama 除錯、大樣本實測與實驗矩陣定案
+## 階段八：本機 Ollama 除錯、大樣本實測與實驗矩陣定案
 
 - **AI 協助內容**
-  - 擴充 `run_experiment.py` 支援 `--provider ollama`（本機端點 `http://localhost:11434/v1`）並將金鑰檢查改為依 provider 分流。
-  - 協助判讀 `ollama ps` 與 `nvidia-smi` 輸出，並分析 `llama3.1:8b` 無輸出卡死原因，建議加入 `max_tokens: 1024` 作為輸出截斷保護。
-  - 完成 `qwen/qwen3.8-27b`（$N=20$）與 `llama3.1:8b`（$N=20$、$N=100$）之配對精確 McNemar 檢定、截斷次數統計與 Token 效率比較。
+- 擴充 `run_experiment.py` 支援 `--provider ollama`（本機端點 `http://localhost:11434/v1`）並將金鑰檢查改為依 provider 分流。
+- 協助判讀 `ollama ps` 與 `nvidia-smi` 輸出，並分析 `llama3.1:8b` 無輸出卡死原因，建議加入 `max_tokens: 1024` 作為輸出截斷保護。
+- 完成 `qwen/qwen3.8-27b`（$N=20$）與 `llama3.1:8b`（$N=20$、$N=100$）之配對精確 McNemar 檢定、截斷次數統計與 Token 效率比較。
 - **遇到的問題與限制**
-  1. **本機 `llama3.1:8b` 卡住 10 分鐘無進度**：GPU 使用率達 98%、風扇全速運轉但終端機未印出 `[1/60]`，主因是初版腳本未設 `max_tokens`，小模型在 `temperature=0.0` 下陷入重複輸出迴圈並跑滿 4096 context。
-  2. **Groq API 免費額度限制**：`qwen/qwen3.8-27b` 擴大至 100 題仍需額外 240 次呼叫，受限於 Groq 免費層級每日上限（100 RPD），短時間內難以單靠免費額度在截止前補齊。
+1. **本機 `llama3.1:8b` 卡住 10 分鐘無進度**：GPU 使用率達 98%、風扇全速運轉但終端機未印出 `[1/60]`，主因是初版腳本未設 `max_tokens`，小模型在 `temperature=0.0` 下陷入重複輸出迴圈並跑滿 4096 context。
+2. **Groq API 免費額度限制**：`qwen/qwen3.8-27b` 擴大至 100 題仍需額外 240 次呼叫，受限於 Groq 免費層級每日上限（100 RPD），短時間內難以單靠免費額度在截止前補齊。
 - **人工處置與解決方式**
-  1. 以 `Ctrl+C` 中斷並透過 `ollama stop llama3.1:8b` 卸載模型，在 `run_experiment.py` 補上 `"max_tokens": 1024`；先以 `--limit 1` 驗證發現 `free_text` 與 `json_answer_first` 確實雙雙撞滿 1024 tokens 截斷，而 `json_reason_first` 僅 129 tokens 即完成。
-  2. 順利完成 `llama3.1:8b` 的 $N=20$ 備份與 $N=100$ 完整實測，證實 `json_answer_first` 準確率崩盤至 12%（vs. `json_reason_first` 81%, $p = 3.39\times 10^{-21}$）且伴隨 43/100 題截斷。
-  3. 考量作業截止時間（12/20），決定不再等待 Groq 隔日額度，正式將實驗矩陣定案為「**3 模型跨架構比較（$N=20$）＋ 2 模型大樣本驗證（$N=100$）**」，轉入圖表繪製、論文填值與簡報錄影階段。
+1. 以 `Ctrl+C` 中斷並透過 `ollama stop llama3.1:8b` 卸載模型，在 `run_experiment.py` 補上 `"max_tokens": 1024`；先以 `--limit 1` 驗證發現 `free_text` 與 `json_answer_first` 確實雙雙撞滿 1024 tokens 截斷，而 `json_reason_first` 僅 129 tokens 即完成。
+2. 順利完成 `llama3.1:8b` 的 $N=20$ 備份與 $N=100$ 完整實測，證實 `json_answer_first` 準確率崩盤至 12%（vs. `json_reason_first` 81%, $p = 3.39\times 10^{-21}$）且伴隨 43/100 題截斷。
+3. 考量作業截止時間（12/20），決定不再等待 Groq 隔日額度，正式將實驗矩陣定案為「**3 模型跨架構比較（$N=20$）＋ 2 模型大樣本驗證（$N=100$）**」，轉入圖表繪製、論文填值與簡報錄影階段。
+
+## 階段九：圖表優化、LaTeX 編譯除錯、人工數據核對與定稿
+
+- **AI 協助內容**
+  - 更新 `analyze_and_plot.py` 一次產出兩張同 $N$ 配對比較圖（`fig_cross_model_n20.pdf`、`fig_full_n100.pdf`）與錯誤稽核表（`error_audit_json_answer_first_n100.csv`），並針對圖表數值標籤壓線問題進行版面調整。
+  - 補齊 `template.tex` 中 `Abstract`、`Method`、`Experiments`、`Discussion`、`Limitations`、`Conclusion` 與 `AI Usage Statement` 全文內容。
+  - 逐頁審校編譯後的 `112502010_HW3_Report.pdf`，並產出中文版 `README.md` 與 GitHub 推送指令（含 `.gitignore` 阻擋 `.env` 提醒）。
+- **遇到的問題與限制**
+  1. **圖表排版與套件缺失**：初次執行 `analyze_and_plot.py` 缺少 `matplotlib`；產出初版圖表時，`589` 與 `645` 等數值標籤壓在虛線格線上，且 X 軸模型名稱傾斜略顯擁擠。
+  2. **`csvsimple` 編譯報錯（`Missing $ inserted` / `Extra }`）**：嘗試在 Overleaf 用 `\csvreader` 動態讀取 `summary_*.csv` 時，因 `model` 欄位含換行字元、`condition` 欄位含底線 `_`，加上 `head to column names` 不相容含底線欄位名稱，導致連續編譯失敗。
+  3. **轉寫靜態表格時的數據誤填與貼錯行**：改用標準 LaTeX `tabular` 後，人工覆核 PDF 時抓出 Table 2 中 `Gemini 3.5 Flash-Lite`（$N=100$）誤填了 $N=20$ 的舊 `Hidden Trigger (%)`（`85.0 / 15.0 / 30.0`）且 `Avg. Total Tok.` 被四捨五入為整數；第一次修正時又誤將該三行覆蓋到 Table 1 的 `Qwen 3.8 27B (Groq)` 位置。
+  4. **細節文法與引用格式瑕疵**：Related Work 中單數主詞 `Li [8] emphasize` 動詞未加 s，且 `unsrtnat` 樣式會將參考文獻標題中的 `I`、`LLM`、`JSON` 強制轉為小寫。
+- **人工處置與解決方式**
+  1. 安裝 `matplotlib` 並更新 `requirements.txt`；在繪圖腳本加入 `zorder` 層級控制、Y 軸上限留白（`max_tok * 1.18`）與白底文字框 `bbox`，並將 X 軸標籤改為水平置中換行，產出無重疊的向量圖表。
+  2. 放棄易踩坑的 `csvsimple` 動態讀取，改採穩定的標準 LaTeX `tabular` 填入原始數據，順利解決 Overleaf 編譯錯誤。
+  3. 逐格比對 `summary_cross_model_n20.csv` 與 `summary_full_n100.csv`，將 Table 1 的 `Qwen 3.8 27B (Groq)` 完整復原（並將 Gemini `json_answer_first` 修正為 `289.8`），將 Table 2 的 Gemini $N=100$ 修正為 `490.5 / 286.6 / 345.5` 與 `90.0 / 17.0 / 21.0`，同時修正 `emphasizes` 文法。
+  4. 確認最終 `112502010_HW3_Report.pdf` 共 7 頁數據、圖表與引用皆無誤，完成 `README.md` 與專案歸檔，準備推送至 GitHub 並進行簡報錄影。

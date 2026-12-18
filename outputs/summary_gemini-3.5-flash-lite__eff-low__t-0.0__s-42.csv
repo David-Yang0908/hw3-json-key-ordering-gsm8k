@@ -1,0 +1,4 @@
+﻿mode,n,strict_acc,any_acc,format_compliance,json_raw_rate,order_obeyed_rate,avg_prompt_tokens,avg_completion_tokens,avg_reasoning_tokens,avg_total_tokens,tokens_per_correct,avg_latency_s
+free_text,100,0.96,0.96,1.0,,,95.8,212.5,,490.5,511.0,8.61
+json_reason_first,100,0.96,0.96,1.0,1.0,1.0,112.8,139.0,,286.6,298.6,7.17
+json_answer_first,100,0.74,0.74,1.0,1.0,1.0,112.8,191.5,,345.5,466.9,6.02

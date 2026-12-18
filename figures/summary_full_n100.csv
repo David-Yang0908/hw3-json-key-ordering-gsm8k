@@ -1,0 +1,13 @@
+model,condition,n,accuracy,avg_total_tokens,avg_completion_tokens,avg_hidden_tokens,hidden_trigger_rate,accuracy_pct,hidden_trigger_pct
+"Gemini 3.5
+Flash-Lite",free_text,100,0.96,490.5,212.47,182.28,0.9,96.0,90.0
+"Gemini 3.5
+Flash-Lite",json_answer_first,100,0.74,345.5,191.49,41.22,0.21,74.0,21.0
+"Gemini 3.5
+Flash-Lite",json_reason_first,100,0.96,286.6,139.0,34.87,0.17,96.0,17.0
+"Llama 3.1 8B
+(Ollama)",free_text,100,0.83,312.4,208.34,0.0,0.0,83.0,0.0
+"Llama 3.1 8B
+(Ollama)",json_answer_first,100,0.12,644.7,525.57,0.0,0.0,12.0,0.0
+"Llama 3.1 8B
+(Ollama)",json_reason_first,100,0.81,234.9,116.84,0.0,0.0,81.0,0.0

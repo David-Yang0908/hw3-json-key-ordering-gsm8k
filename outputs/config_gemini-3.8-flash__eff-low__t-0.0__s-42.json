@@ -1,0 +1,15 @@
+{
+  "model": "gemini-3.8-flash",
+  "dataset": "openai/gsm8k (main, test)",
+  "limit": 20,
+  "seed": 42,
+  "temperature": 0.0,
+  "reasoning_effort": "low",
+  "pass_seed": false,
+  "modes": [
+    "free_text",
+    "json_reason_first",
+    "json_answer_first"
+  ],
+  "updated_at": "2026-12-19T01:24:49"
+}

@@ -1,0 +1,19 @@
+model,condition,n,accuracy,avg_total_tokens,avg_completion_tokens,avg_hidden_tokens,hidden_trigger_rate,accuracy_pct,hidden_trigger_pct
+"Gemini 3.5
+Flash-Lite",free_text,20,1.0,364.2,180.05,95.1,0.85,100.0,85.0
+"Gemini 3.5
+Flash-Lite",json_answer_first,20,0.85,289.8,119.9,63.85,0.3,85.0,30.0
+"Gemini 3.5
+Flash-Lite",json_reason_first,20,1.0,271.4,118.05,47.3,0.15,100.0,15.0
+"Llama 3.1 8B
+(Ollama)",free_text,20,0.85,306.9,209.4,0.0,0.0,85.0,0.0
+"Llama 3.1 8B
+(Ollama)",json_answer_first,20,0.2,589.0,476.45,0.0,0.0,20.0,0.0
+"Llama 3.1 8B
+(Ollama)",json_reason_first,20,0.8,210.2,98.65,0.0,0.0,80.0,0.0
+"Qwen 3.8 27B
+(Groq)",free_text,20,1.0,446.8,344.85,0.0,0.0,100.0,0.0
+"Qwen 3.8 27B
+(Groq)",json_answer_first,20,0.55,358.0,241.95,0.0,0.0,55.0,0.0
+"Qwen 3.8 27B
+(Groq)",json_reason_first,20,1.0,263.0,147.05,0.0,0.0,100.0,0.0
